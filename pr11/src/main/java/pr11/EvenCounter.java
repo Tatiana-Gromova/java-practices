@@ -21,6 +21,7 @@ class EvenCounter {
         ExecutorService pool = Executors.newFixedThreadPool(POOL_SIZE);
         try {
             List<Future<Integer>> futures = new ArrayList<>();
+            // Делим диапазон на восемь участков по 10 000 чисел
             int segmentSize = RANGE_END / SEGMENTS;
 
             // Сначала отправляем все сегменты, затем собираем результаты
@@ -33,10 +34,12 @@ class EvenCounter {
 
             int total = 0;
             for (Future<Integer> future : futures) {
+                // Если задача ещё работает, get ждёт её результата
                 total += future.get();
             }
             return total;
         } finally {
+            // Закрываем пул даже при ошибке во время подсчёта
             pool.shutdown();
         }
     }

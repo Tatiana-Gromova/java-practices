@@ -12,9 +12,11 @@ class BankPrinter {
             String threadName = "printer-" + i;
             threads[i] = new Thread(() -> {
                 for (int line = 1; line <= LINES_PER_THREAD; line++) {
+                    // Метка содержит тему, имя потока и номер строки
                     output.println("bank#" + threadName + "#" + line);
                 }
             }, threadName);
+            // Запускаем поток сразу, поэтому строки разных потоков могут чередоваться
             threads[i].start();
         }
 

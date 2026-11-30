@@ -20,6 +20,7 @@ class BankBalance {
     }
 
     static long atomicBalance() throws InterruptedException {
+        // AtomicLong выполняет прибавление целиком и хранит значение типа long
         AtomicLong balance = new AtomicLong();
         runDeposits(() -> balance.addAndGet(10));
         return balance.get();
@@ -34,6 +35,7 @@ class BankBalance {
     }
 
     private synchronized void depositSynchronized() {
+        // Блокировка счёта пропускает в этот метод только один поток за раз
         balance += 10;
     }
 
@@ -41,6 +43,7 @@ class BankBalance {
         Thread[] threads = new Thread[THREAD_COUNT];
         for (int i = 0; i < threads.length; i++) {
             threads[i] = new Thread(() -> {
+                // Каждый поток выполняет 50 000 пополнений общего счёта
                 for (int j = 0; j < DEPOSITS_PER_THREAD; j++) {
                     deposit.run();
                 }
@@ -48,6 +51,7 @@ class BankBalance {
             threads[i].start();
         }
 
+        // Читаем итоговый баланс после завершения всех пополнений
         for (Thread thread : threads) {
             thread.join();
         }
