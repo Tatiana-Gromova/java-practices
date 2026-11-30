@@ -1,6 +1,7 @@
 package pr11;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -11,37 +12,39 @@ import org.junit.jupiter.api.Test;
 class MainTest {
     @Test
     void printsTenLinesPerThread() throws InterruptedException {
-        // Проверяем, что каждый поток печатает десять маркированных строк
+        // Проверяем все 30 строк и точный формат меток
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         try (PrintStream output = new PrintStream(buffer, false, StandardCharsets.UTF_8)) {
-            Main.printBankLines(output);
+            BankPrinter.printLines(output);
         }
 
         List<String> lines = buffer.toString(StandardCharsets.UTF_8).lines().toList();
         assertEquals(30, lines.size());
-        for (int thread = 1; thread <= 3; thread++) {
-            String label = "[bank-" + thread + "]";
-            assertEquals(10, lines.stream().filter(line -> line.startsWith(label)).count());
+        for (int thread = 0; thread < 3; thread++) {
+            for (int line = 1; line <= 10; line++) {
+                String expected = "bank#printer-" + thread + "#" + line;
+                assertTrue(lines.contains(expected), expected);
+            }
         }
     }
 
     @Test
     void synchronizedBalanceMatchesExpected() throws InterruptedException {
         // Проверяем, что synchronized сохраняет все пополнения
-        assertEquals(2_000_000L, Main.synchronizedBalance());
+        assertEquals(2_000_000L, BankBalance.synchronizedBalance());
     }
 
     @Test
     void atomicBalanceMatchesExpected() throws InterruptedException {
         // Проверяем, что AtomicLong сохраняет все пополнения
-        assertEquals(2_000_000L, Main.atomicBalance());
+        assertEquals(2_000_000L, BankBalance.atomicBalance());
     }
 
     @Test
     void poolMatchesSequentialCount() throws Exception {
         // Проверяем, что пул и последовательный подсчёт дают одинаковый результат
-        int expected = Main.countEven(1, 80_000);
+        int expected = EvenCounter.countEvenSequentially();
         assertEquals(40_000, expected);
-        assertEquals(expected, Main.countEvenInPool());
+        assertEquals(expected, EvenCounter.countEvenInPool());
     }
 }
